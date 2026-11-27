@@ -226,7 +226,7 @@ export default function Home() {
           <div className="content" key="ask">
             <div className="eyebrow">Okay, it&apos;s really you. Officially asking… very nervously 😳</div>
             <h1>
-              Hey Piyu! <span>❤️</span>
+              Hey SweetHeart! <span>❤️</span>
             </h1>
             <p className="lead">Will you go on a date with me?</p>
             <div className="big-heart">💗</div>
