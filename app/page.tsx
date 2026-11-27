@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { venuesByLocation, type VenueCategory } from "@/lib/venues";
 
-const INVITED_NAME = "piyu";
+const INVITED_NAMES = ["piyu", "priyanka"];
 
 type Answers = {
   date: string;
@@ -87,7 +87,8 @@ export default function Home() {
 
   function unlock(e: React.FormEvent) {
     e.preventDefault();
-    if (name.trim().toLowerCase() === INVITED_NAME) {
+    const enteredName = name.trim().toLowerCase();
+    if (INVITED_NAMES.some((invited) => enteredName.includes(invited))) {
       window.sessionStorage.setItem("piyu-unlocked", "yes");
       setNameError("");
       setUnlocked(true);
