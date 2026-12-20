@@ -19,29 +19,16 @@ const birthdayColors = [
 
 const floaters = ["🎈", "🎀", "✨", "🎂", "💗", "🌟", "🩷", "🎉", "💝", "🌸"];
 
-const candleCenter = 115;
-const candleRows = [
-  { count: 10, spread: 154.8, bottom: 120, row: "back" },
-  { count: 9, spread: 137.6, bottom: 108, row: "mid" },
-  { count: 10, spread: 171, bottom: 96, row: "front" },
+const numberCandles = [
+  {
+    digit: "2",
+    path: "M 13 36 C 13 10 55 8 55 36 C 55 56 36 68 17 84 L 55 84",
+  },
+  {
+    digit: "9",
+    path: "M 55 33 C 55 11 13 11 13 33 C 13 55 55 55 55 33 Z M 55 33 C 55 52 54 70 49 84",
+  },
 ] as const;
-
-const candleCount = candleRows.reduce((total, row) => total + row.count, 0);
-let candleOrder = -1;
-const candlePositions = candleRows.flatMap((row) =>
-  Array.from({ length: row.count }, (_, i) => {
-    candleOrder += 1;
-    const step = row.spread / (row.count - 1);
-    return {
-      x: candleCenter - row.spread / 2 + step * i,
-      bottom: row.bottom,
-      row: row.row,
-      flameDelay: `${(-((candleOrder * 0.37) % 1.1)).toFixed(2)}s`,
-      flameDuration: `${(1 + ((candleOrder * 7) % 5) * 0.08).toFixed(2)}s`,
-      smokeDelay: `${((candleOrder % 9) * 0.04).toFixed(2)}s`,
-    };
-  })
-);
 
 function fill(text: string) {
   return text.replaceAll("{name}", name).replaceAll("{sender}", sender);
@@ -126,28 +113,42 @@ export default function BirthdayClient() {
               disabled={!candlesLit}
               aria-label={
                 candlesLit
-                  ? `Blow out the ${candleCount} birthday candles`
-                  : "Birthday candles are blown out"
+                  ? "Blow out the number candles 29"
+                  : "The number candles 29 are blown out"
               }
             >
-              {candlePositions.map((candle, i) => (
-                <span
-                  key={i}
-                  className={`bd-candle ${candle.row}`}
-                  style={
-                    {
-                      left: `${candle.x}px`,
-                      bottom: `${candle.bottom}px`,
-                      "--flame-delay": candle.flameDelay,
-                      "--flame-duration": candle.flameDuration,
-                      "--smoke-delay": candle.smokeDelay,
-                    } as React.CSSProperties
-                  }
-                  aria-hidden="true"
-                >
-                  <i className="bd-flame" />
-                </span>
-              ))}
+              <span className="bd-number-candles" aria-hidden="true">
+                {numberCandles.map(({ digit, path }) => (
+                  <span key={digit} className={`bd-digit-candle d${digit}`}>
+                    <i className="bd-flame" />
+                    <svg className="bd-digit-svg" viewBox="0 0 68 94" focusable="false">
+                      <defs>
+                        <linearGradient id={`wax-${digit}`} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stopColor="#fff7fa" />
+                          <stop offset="0.45" stopColor="#ffd0e0" />
+                          <stop offset="1" stopColor="#ff92b6" />
+                        </linearGradient>
+                        <pattern
+                          id={`stripes-${digit}`}
+                          width="8"
+                          height="8"
+                          patternUnits="userSpaceOnUse"
+                          patternTransform="rotate(-35)"
+                        >
+                          <rect width="4" height="8" fill="#ef7aa3" fillOpacity="0.55" />
+                        </pattern>
+                      </defs>
+                      <path className="bd-digit-outline" d={path} />
+                      <path className="bd-digit-wax" d={path} stroke={`url(#wax-${digit})`} />
+                      <path
+                        className="bd-digit-stripes"
+                        d={path}
+                        stroke={`url(#stripes-${digit})`}
+                      />
+                    </svg>
+                  </span>
+                ))}
+              </span>
               <span className="bd-cake-top" aria-hidden="true" />
               <span className="bd-cake-body" aria-hidden="true" />
               <span className="bd-plate" aria-hidden="true" />
