@@ -14,6 +14,13 @@ A fully static, mobile-first date invitation built with Next.js. No login, no OT
 ## Venue picks
 The cafe and restaurant shortlists are curated from public Mumbai food guides (2025–26). They are hardcoded in `lib/venues.ts` so the site stays static — edit that file to swap venues. Timings, availability and closures change, so double-check before the date.
 
+## Birthday surprise
+There is also a birthday page at `/birthday`, separate from the date card:
+- Gift-unwrap intro, then an animated cake where tapping the cake or button blows out the candles with confetti.
+- Heartfelt letter, polaroid gallery using `public/photos/`, and tappable birthday coupons.
+- All names, messages, photos and coupons live in `lib/birthday.ts` so it's easy to personalise.
+- The page links back to the date card at `/`.
+
 ## Run locally
 ```bash
 npm install
