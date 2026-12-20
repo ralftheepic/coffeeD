@@ -19,6 +19,30 @@ const birthdayColors = [
 
 const floaters = ["🎈", "🎀", "✨", "🎂", "💗", "🌟", "🩷", "🎉", "💝", "🌸"];
 
+const candleCenter = 115;
+const candleRows = [
+  { count: 10, spread: 154.8, bottom: 120, row: "back" },
+  { count: 9, spread: 137.6, bottom: 108, row: "mid" },
+  { count: 10, spread: 171, bottom: 96, row: "front" },
+] as const;
+
+const candleCount = candleRows.reduce((total, row) => total + row.count, 0);
+let candleOrder = -1;
+const candlePositions = candleRows.flatMap((row) =>
+  Array.from({ length: row.count }, (_, i) => {
+    candleOrder += 1;
+    const step = row.spread / (row.count - 1);
+    return {
+      x: candleCenter - row.spread / 2 + step * i,
+      bottom: row.bottom,
+      row: row.row,
+      flameDelay: `${(-((candleOrder * 0.37) % 1.1)).toFixed(2)}s`,
+      flameDuration: `${(1 + ((candleOrder * 7) % 5) * 0.08).toFixed(2)}s`,
+      smokeDelay: `${((candleOrder % 9) * 0.04).toFixed(2)}s`,
+    };
+  })
+);
+
 function fill(text: string) {
   return text.replaceAll("{name}", name).replaceAll("{sender}", sender);
 }
@@ -101,11 +125,26 @@ export default function BirthdayClient() {
               onClick={blowCandles}
               disabled={!candlesLit}
               aria-label={
-                candlesLit ? "Blow out the birthday candles" : "Birthday candles are blown out"
+                candlesLit
+                  ? `Blow out the ${candleCount} birthday candles`
+                  : "Birthday candles are blown out"
               }
             >
-              {[0, 1, 2].map((i) => (
-                <span key={i} className={`bd-candle c${i + 1}`} aria-hidden="true">
+              {candlePositions.map((candle, i) => (
+                <span
+                  key={i}
+                  className={`bd-candle ${candle.row}`}
+                  style={
+                    {
+                      left: `${candle.x}px`,
+                      bottom: `${candle.bottom}px`,
+                      "--flame-delay": candle.flameDelay,
+                      "--flame-duration": candle.flameDuration,
+                      "--smoke-delay": candle.smokeDelay,
+                    } as React.CSSProperties
+                  }
+                  aria-hidden="true"
+                >
                   <i className="bd-flame" />
                 </span>
               ))}
