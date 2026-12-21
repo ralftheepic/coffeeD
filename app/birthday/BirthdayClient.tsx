@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { birthdayConfig } from "@/lib/birthday";
 
@@ -30,6 +30,24 @@ const numberCandles = [
   },
 ] as const;
 
+const galleryTilts = [-2.4, 1.8, -1.2, 2.2, -1.6];
+
+type GallerySnapshot = {
+  stageHeight: number;
+  centers: { x: number; y: number }[];
+};
+
+function getStackPose(index: number, total: number) {
+  const offset = index - (total - 1) / 2;
+  const even = index % 2 === 0;
+  return {
+    x: offset * 4 + (even ? -3 : 3),
+    y: offset * -3 + (even ? 3 : -3),
+    rotate: offset * 5 + (even ? -2 : 2),
+    zIndex: total - index,
+  };
+}
+
 function fill(text: string) {
   return text.replaceAll("{name}", name).replaceAll("{sender}", sender);
 }
@@ -39,6 +57,11 @@ export default function BirthdayClient() {
   const [candlesLit, setCandlesLit] = useState(true);
   const [redeemed, setRedeemed] = useState<number[]>([]);
   const [burstId, setBurstId] = useState(0);
+  const [galleryRevealed, setGalleryRevealed] = useState(false);
+  const [galleryDealing, setGalleryDealing] = useState(false);
+  const galleryStageRef = useRef<HTMLDivElement>(null);
+  const polaroidRefs = useRef<(HTMLElement | null)[]>([]);
+  const gallerySnapshot = useRef<GallerySnapshot | null>(null);
 
   function celebrate() {
     setBurstId((id) => id + 1);
@@ -61,6 +84,110 @@ export default function BirthdayClient() {
       list.includes(index) ? list.filter((i) => i !== index) : [...list, index]
     );
   }
+
+  function revealGallery() {
+    if (galleryRevealed) return;
+    const stage = galleryStageRef.current;
+    const cards = polaroidRefs.current
+      .slice(0, gallery.photos.length)
+      .filter((card): card is HTMLElement => card !== null);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!stage || reduceMotion || cards.length !== gallery.photos.length) {
+      setGalleryRevealed(true);
+      return;
+    }
+
+    gallerySnapshot.current = {
+      stageHeight: stage.getBoundingClientRect().height,
+      centers: cards.map((card) => {
+        const rect = card.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      }),
+    };
+    setGalleryDealing(true);
+    setGalleryRevealed(true);
+  }
+
+  useLayoutEffect(() => {
+    if (!galleryRevealed) return;
+    const snapshot = gallerySnapshot.current;
+    if (!snapshot) return;
+
+    const stage = galleryStageRef.current;
+    const cards = polaroidRefs.current
+      .slice(0, gallery.photos.length)
+      .filter((card): card is HTMLElement => card !== null);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!stage || reduceMotion || cards.length !== gallery.photos.length) {
+      gallerySnapshot.current = null;
+      setGalleryDealing(false);
+      return;
+    }
+
+    const targetStageHeight = stage.getBoundingClientRect().height;
+    const animations: Animation[] = [];
+    let cancelled = false;
+
+    animations.push(
+      stage.animate(
+        [{ height: `${snapshot.stageHeight}px` }, { height: `${targetStageHeight}px` }],
+        { duration: 960, easing: "cubic-bezier(.2,.72,.25,1)" }
+      )
+    );
+
+    cards.forEach((card, i) => {
+      const pose = getStackPose(i, cards.length);
+      const rect = card.getBoundingClientRect();
+      const dx = snapshot.centers[i].x - (rect.left + rect.width / 2);
+      const dy = snapshot.centers[i].y - (rect.top + rect.height / 2);
+      const finalTilt = galleryTilts[i % galleryTilts.length];
+      const direction = i % 2 === 0 ? 1 : -1;
+      const endRotate = finalTilt + direction * 360;
+      const midRotate = pose.rotate + (endRotate - pose.rotate) * 0.58;
+      const lift = 22 + (i % 3) * 8;
+
+      animations.push(
+        card.animate(
+          [
+            {
+              transform: `translate(${dx}px, ${dy}px) rotate(${pose.rotate}deg) scale(.97)`,
+              offset: 0,
+            },
+            {
+              transform: `translate(${dx * 0.42}px, ${dy * 0.42 - lift}px) rotate(${midRotate}deg) scale(1.05)`,
+              offset: 0.55,
+            },
+            {
+              transform: `translate(0px, 0px) rotate(${endRotate}deg) scale(1)`,
+              offset: 1,
+            },
+          ],
+          {
+            duration: 960 + (i % 3) * 70,
+            delay: i * 70,
+            easing: "cubic-bezier(.2,.72,.25,1)",
+            fill: "both",
+          }
+        )
+      );
+    });
+
+    Promise.all(animations.map((animation) => animation.finished.catch(() => undefined))).then(
+      () => {
+        if (cancelled) return;
+        gallerySnapshot.current = null;
+        animations.forEach((animation) => animation.cancel());
+        setGalleryDealing(false);
+      }
+    );
+
+    return () => {
+      cancelled = true;
+      animations.forEach((animation) => animation.cancel());
+    };
+  }, [galleryRevealed]);
 
   return (
     <main className={`bd-shell ${opened ? "is-open" : ""}`}>
@@ -214,22 +341,58 @@ export default function BirthdayClient() {
             <div className="bd-eyebrow">{gallery.eyebrow}</div>
             <h2>{fill(gallery.title)}</h2>
             <p className="bd-card-note">{fill(gallery.note)}</p>
-            <div className="bd-polaroids">
-              {gallery.photos.map((photo) => (
-                <figure key={photo.src} className="bd-polaroid">
-                  <div className="bd-photo-wrap">
-                    <Image
-                      src={photo.src}
-                      alt={photo.alt}
-                      width={1080}
-                      height={1350}
-                      sizes="(max-width: 640px) 42vw, 170px"
-                      className="bd-photo"
-                    />
-                  </div>
-                  <figcaption>{fill(photo.caption)}</figcaption>
-                </figure>
-              ))}
+            <div className="bd-polaroids-stage" ref={galleryStageRef}>
+              <div
+                id="bd-gallery-deck"
+                className={`bd-polaroids ${galleryRevealed ? "is-grid" : "is-stacked"} ${
+                  galleryDealing ? "is-dealing" : ""
+                }`}
+              >
+                {gallery.photos.map((photo, i) => {
+                  const pose = getStackPose(i, gallery.photos.length);
+                  return (
+                    <figure
+                      key={photo.src}
+                      ref={(node) => {
+                        polaroidRefs.current[i] = node;
+                      }}
+                      className="bd-polaroid"
+                      style={
+                        {
+                          "--tilt": `${galleryTilts[i % galleryTilts.length]}deg`,
+                          "--stack-x": `${pose.x}px`,
+                          "--stack-y": `${pose.y}px`,
+                          "--stack-rot": `${pose.rotate}deg`,
+                          zIndex: galleryRevealed ? undefined : pose.zIndex,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <div className="bd-photo-wrap">
+                        <Image
+                          src={photo.src}
+                          alt={photo.alt}
+                          width={1080}
+                          height={1350}
+                          sizes="(max-width: 640px) 42vw, 170px"
+                          className="bd-photo"
+                        />
+                      </div>
+                      <figcaption>{fill(photo.caption)}</figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+              {!galleryRevealed && (
+                <button
+                  type="button"
+                  className="bd-gallery-trigger"
+                  onClick={revealGallery}
+                  aria-label={gallery.revealLabel}
+                  aria-controls="bd-gallery-deck"
+                >
+                  <span className="bd-gallery-hint">{fill(gallery.revealHint)}</span>
+                </button>
+              )}
             </div>
           </section>
 

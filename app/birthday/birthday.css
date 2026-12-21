@@ -439,15 +439,67 @@
 .bd-gallery,.bd-coupons,.bd-closing{text-align:center}
 .bd-gallery .bd-card-note,.bd-coupons .bd-card-note{margin-left:auto;margin-right:auto}
 
+.bd-polaroids-stage{
+  position:relative;
+  margin-top:26px;
+  z-index:1;
+}
 .bd-polaroids{
   display:flex;
   flex-wrap:wrap;
   justify-content:center;
   gap:20px 14px;
-  margin-top:26px;
   position:relative;
-  z-index:1;
 }
+.bd-polaroids.is-stacked{
+  display:block;
+  height:380px;
+}
+.bd-gallery-trigger{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  display:block;
+  width:100%;
+  padding:0;
+  border:0;
+  border-radius:24px;
+  background:transparent;
+  cursor:pointer;
+}
+.bd-gallery-trigger:focus-visible{
+  outline:3px solid #f4a9c0;
+  outline-offset:4px;
+}
+.bd-gallery-hint{
+  position:absolute;
+  left:50%;
+  bottom:4px;
+  transform:translateX(-50%);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 16px;
+  border-radius:999px;
+  background:rgba(255,255,255,.9);
+  border:1px solid #f4cfdc;
+  box-shadow:0 6px 16px rgba(217,77,123,.14);
+  color:#b0507a;
+  font-family:'Caveat',cursive;
+  font-size:20px;
+  font-weight:600;
+  line-height:1.2;
+  white-space:nowrap;
+  pointer-events:none;
+  animation:bdHintFloat 2.2s ease-in-out infinite;
+}
+.bd-gallery-hint::before{
+  content:"♡";
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  color:#e85d86;
+}
+@keyframes bdHintFloat{50%{transform:translateX(-50%) translateY(-3px)}}
 .bd-polaroid{
   position:relative;
   margin:0;
@@ -457,6 +509,7 @@
   border-radius:12px;
   padding:9px 9px 12px;
   box-shadow:0 12px 26px rgba(154,65,99,.14);
+  transform:rotate(var(--tilt,0deg));
   transition:transform .25s,box-shadow .25s;
 }
 .bd-polaroid::before{
@@ -472,11 +525,20 @@
   border-left:1px dashed rgba(255,255,255,.6);
   border-right:1px dashed rgba(255,255,255,.6);
 }
-.bd-polaroid:nth-child(1){transform:rotate(-2.4deg)}
-.bd-polaroid:nth-child(2){transform:rotate(1.8deg)}
-.bd-polaroid:nth-child(3){transform:rotate(-1.2deg)}
-.bd-polaroid:nth-child(4){transform:rotate(2.2deg)}
-.bd-polaroid:nth-child(5){transform:rotate(-1.6deg)}
+.bd-polaroids.is-stacked .bd-polaroid{
+  position:absolute;
+  left:50%;
+  top:calc(50% - 18px);
+  margin:0;
+  transform:translate(-50%,-50%) translate(var(--stack-x,0px),var(--stack-y,0px)) rotate(var(--stack-rot,0deg)) scale(.97);
+  transition:none;
+  pointer-events:none;
+  will-change:transform;
+}
+.bd-polaroids.is-dealing .bd-polaroid{
+  pointer-events:none;
+  transition:none;
+}
 .bd-polaroid:hover{
   transform:rotate(0deg) translateY(-4px) scale(1.03);
   box-shadow:0 18px 34px rgba(154,65,99,.2);

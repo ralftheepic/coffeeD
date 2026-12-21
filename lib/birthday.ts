@@ -57,6 +57,8 @@ export const birthdayConfig = {
     eyebrow: "Memories in frames",
     title: "My favourite frames of you 📸",
     note: "A few moments I never get tired of looking at.",
+    revealHint: "Tap the stack to reveal our memories",
+    revealLabel: "Reveal our photo memories",
     photos: [
       {
         src: "/photos/piyu-1.jpg",
