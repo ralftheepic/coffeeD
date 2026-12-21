@@ -2,6 +2,7 @@ export type BirthdayPhoto = {
   src: string;
   alt: string;
   caption: string;
+  shayari: string[];
 };
 
 export type BirthdayCoupon = {
@@ -64,26 +65,56 @@ export const birthdayConfig = {
         src: "/photos/piyu-1.jpg",
         alt: "Piyu smiling in a favourite moment",
         caption: "That smile 🥹",
+        shayari: [
+          "तेरी मुस्कान देखकर",
+          "दिल मेरा मुस्कुरा उठता है,",
+          "जैसे बारिश के बाद",
+          "आँगन में धूप खिल उठती है।",
+        ],
       },
       {
         src: "/photos/piyu-2.jpg",
         alt: "Piyu in a pretty portrait",
         caption: "My favourite kind of magic ✨",
+        shayari: [
+          "तेरी आँखों में कोई जादू है,",
+          "जो दिल को छू जाता है,",
+          "तेरे साथ हर आम पल भी",
+          "एक त्योहार बन जाता है।",
+        ],
       },
       {
         src: "/photos/piyu-3.jpg",
         alt: "Piyu looking lovely in a candid frame",
         caption: "Pretty in every frame 🌸",
+        shayari: [
+          "हर तस्वीर में तू सजती है,",
+          "जैसे बाग में कोई कली,",
+          "तेरी सादगी के आगे",
+          "सारी दुनिया फीकी लगती है।",
+        ],
       },
       {
         src: "/photos/piyu-4.jpg",
         alt: "Piyu in a happy memory",
         caption: "Every picture, a happy memory 💌",
+        shayari: [
+          "हर तस्वीर एक याद है,",
+          "हर याद में तू बसती है,",
+          "तेरे साथ की हर बात में",
+          "जिंदगी मुस्कुराती है।",
+        ],
       },
       {
         src: "/photos/piyu-5.jpg",
         alt: "Piyu in a cherished photo",
         caption: "Forever my favourite person 💗",
+        shayari: [
+          "बस यही एक दुआ है,",
+          "तेरा साथ हमेशा रहे,",
+          "दूर कभी न हो तू,",
+          "दिल से दिल का रिश्ता रहे।",
+        ],
       },
     ] satisfies BirthdayPhoto[],
   },

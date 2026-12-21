@@ -59,6 +59,7 @@ export default function BirthdayClient() {
   const [burstId, setBurstId] = useState(0);
   const [galleryRevealed, setGalleryRevealed] = useState(false);
   const [galleryDealing, setGalleryDealing] = useState(false);
+  const [flippedPhoto, setFlippedPhoto] = useState<number | null>(null);
   const galleryStageRef = useRef<HTMLDivElement>(null);
   const polaroidRefs = useRef<(HTMLElement | null)[]>([]);
   const gallerySnapshot = useRef<GallerySnapshot | null>(null);
@@ -83,6 +84,11 @@ export default function BirthdayClient() {
     setRedeemed((list) =>
       list.includes(index) ? list.filter((i) => i !== index) : [...list, index]
     );
+  }
+
+  function togglePhotoFlip(index: number) {
+    if (!galleryRevealed || galleryDealing) return;
+    setFlippedPhoto((current) => (current === index ? null : index));
   }
 
   function revealGallery() {
@@ -350,13 +356,14 @@ export default function BirthdayClient() {
               >
                 {gallery.photos.map((photo, i) => {
                   const pose = getStackPose(i, gallery.photos.length);
+                  const isFlipped = flippedPhoto === i;
                   return (
                     <figure
                       key={photo.src}
                       ref={(node) => {
                         polaroidRefs.current[i] = node;
                       }}
-                      className="bd-polaroid"
+                      className={`bd-polaroid ${isFlipped ? "is-flipped" : ""}`}
                       style={
                         {
                           "--tilt": `${galleryTilts[i % galleryTilts.length]}deg`,
@@ -367,17 +374,54 @@ export default function BirthdayClient() {
                         } as React.CSSProperties
                       }
                     >
-                      <div className="bd-photo-wrap">
-                        <Image
-                          src={photo.src}
-                          alt={photo.alt}
-                          width={1080}
-                          height={1350}
-                          sizes="(max-width: 640px) 42vw, 170px"
-                          className="bd-photo"
-                        />
-                      </div>
-                      <figcaption>{fill(photo.caption)}</figcaption>
+                      <button
+                        type="button"
+                        className="bd-polaroid-flip"
+                        onClick={() => togglePhotoFlip(i)}
+                        disabled={!galleryRevealed || galleryDealing}
+                        aria-pressed={isFlipped}
+                        aria-label={
+                          isFlipped
+                            ? "Flip card back to see the photo"
+                            : "Flip card to read the shayari"
+                        }
+                      >
+                        <span
+                          className="bd-polaroid-face bd-polaroid-front"
+                          aria-hidden={isFlipped}
+                        >
+                          <span className="bd-photo-wrap">
+                            <Image
+                              src={photo.src}
+                              alt={photo.alt}
+                              width={1080}
+                              height={1350}
+                              sizes="(max-width: 640px) 42vw, 170px"
+                              className="bd-photo"
+                            />
+                          </span>
+                          <span className="bd-polaroid-caption">{fill(photo.caption)}</span>
+                        </span>
+                        <span
+                          className="bd-polaroid-face bd-polaroid-back"
+                          lang="hi"
+                          aria-hidden={!isFlipped}
+                        >
+                          <span className="bd-shayari-mark" aria-hidden="true">
+                            ❝
+                          </span>
+                          <span className="bd-shayari">
+                            {photo.shayari.map((line, lineIndex) => (
+                              <span key={lineIndex} className="bd-shayari-line">
+                                {fill(line)}
+                              </span>
+                            ))}
+                          </span>
+                          <span className="bd-shayari-hint" aria-hidden="true">
+                            वापस पलटने के लिए टैप करें
+                          </span>
+                        </span>
+                      </button>
                     </figure>
                   );
                 })}
