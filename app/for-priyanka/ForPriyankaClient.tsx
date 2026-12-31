@@ -73,6 +73,54 @@ function Ornament() {
   );
 }
 
+type ReplyBoxProps = {
+  id: string;
+  label: string;
+  placeholder: string;
+  buttonLabel: string;
+  hint: string;
+  note: string;
+  onNoteChange: (value: string) => void;
+  href: string;
+};
+
+function ReplyBox({
+  id,
+  label,
+  placeholder,
+  buttonLabel,
+  hint,
+  note,
+  onNoteChange,
+  href,
+}: ReplyBoxProps) {
+  return (
+    <div className="fp-reply">
+      <label className="fp-reply-label" htmlFor={id}>
+        {label}
+      </label>
+      <textarea
+        id={id}
+        className="fp-reply-input"
+        rows={3}
+        maxLength={600}
+        placeholder={placeholder}
+        value={note}
+        onChange={(event) => onNoteChange(event.target.value)}
+      />
+      <a
+        className="fp-btn fp-btn-gold fp-reply-send"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>{buttonLabel}</span>
+      </a>
+      <p className="fp-reply-hint">{hint}</p>
+    </div>
+  );
+}
+
 export default function ForPriyankaClient() {
   const config = forPriyankaConfig;
   const rootRef = useRef<HTMLElement>(null);
@@ -83,6 +131,7 @@ export default function ForPriyankaClient() {
   const [activeSection, setActiveSection] = useState<SectionId>("cover");
   const [proposalAnswered, setProposalAnswered] = useState(false);
   const [readyAnswered, setReadyAnswered] = useState(false);
+  const [note, setNote] = useState("");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -184,7 +233,20 @@ export default function ForPriyankaClient() {
   const handleReplay = () => {
     setProposalAnswered(false);
     setReadyAnswered(false);
+    setNote("");
     goTo("cover");
+  };
+
+  const whatsappLink = (lines: string[]) => {
+    const trimmedNote = note.trim();
+    const body = [
+      ...lines,
+      ...(trimmedNote ? ["", `📝 ${trimmedNote}`] : []),
+      "",
+      `— ${config.name} 💌`,
+    ].join("\n");
+    const number = config.whatsappNumber.replace(/\D/g, "");
+    return `https://wa.me/${number}?text=${encodeURIComponent(body)}`;
   };
 
   return (
@@ -395,9 +457,21 @@ export default function ForPriyankaClient() {
                 </button>
               </>
             ) : (
-              <div className="fp-answer fp-answer-proposal" role="status">
-                <p className="fp-answer-title">{fill(config.sunday.proposal.answer)}</p>
+              <div className="fp-answer fp-answer-proposal">
+                <p className="fp-answer-title" role="status">
+                  {fill(config.sunday.proposal.answer)}
+                </p>
                 <p className="fp-answer-note">{fill(config.sunday.proposal.answerNote)}</p>
+                <ReplyBox
+                  id="fp-proposal-note"
+                  label={fill(config.reply.label)}
+                  placeholder={fill(config.reply.placeholder)}
+                  buttonLabel={fill(config.reply.button)}
+                  hint={fill(config.reply.hint)}
+                  note={note}
+                  onNoteChange={setNote}
+                  href={whatsappLink([fill(config.reply.proposalYes)])}
+                />
                 <button
                   type="button"
                   className="fp-btn fp-btn-ghost"
@@ -532,8 +606,23 @@ export default function ForPriyankaClient() {
                 </button>
               </>
             ) : (
-              <div className="fp-answer" role="status">
-                <p className="fp-answer-title">{fill(config.future.answer)}</p>
+              <div className="fp-answer">
+                <p className="fp-answer-title" role="status">
+                  {fill(config.future.answer)}
+                </p>
+                <ReplyBox
+                  id="fp-ready-note"
+                  label={fill(config.reply.label)}
+                  placeholder={fill(config.reply.placeholder)}
+                  buttonLabel={fill(config.reply.button)}
+                  hint={fill(config.reply.hint)}
+                  note={note}
+                  onNoteChange={setNote}
+                  href={whatsappLink([
+                    ...(proposalAnswered ? [fill(config.reply.proposalYes)] : []),
+                    fill(config.reply.readyYes),
+                  ])}
+                />
                 <button
                   type="button"
                   className="fp-btn fp-btn-ghost"

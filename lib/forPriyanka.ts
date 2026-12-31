@@ -16,6 +16,7 @@ export const forPriyankaConfig = {
   name: "Priyanka",
   sender: "Vinay",
   year: 2027,
+  whatsappNumber: "",
   cover: {
     kicker: "A New Year wish, made only for you",
     script: "For",
@@ -102,6 +103,14 @@ export const forPriyankaConfig = {
     yes: "Yes, I'm ready 🤍",
     answer: "Then let's make this year — and a lifetime — one to remember. 🤍",
     answerCta: "Take me to our new year ✨",
+  },
+  reply: {
+    label: "Leave a little note for me 💌",
+    placeholder: "Write something for me… (optional)",
+    button: "Send my answer on WhatsApp 💌",
+    hint: "WhatsApp khulega — bas mera naam choose karna. 💕",
+    proposalYes: "I said YES! 💍",
+    readyYes: "I'm ready for all of it 🤍",
   },
   closing: {
     kicker: "Here's to us",

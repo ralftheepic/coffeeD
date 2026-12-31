@@ -32,7 +32,8 @@ There is also a standalone New Year page at `/newyear`:
 There is a personal New Year storybook page at `/for-priyanka`:
 - A cinematic scroll from midnight to sunrise: a cover, the New Year wish, the Sunday movie-and-beach memory, a proposal, the cafe story, five little future promises, and a closing polaroid gallery.
 - Gentle interactions: confetti on "Open my wish" and on both "Yes" buttons, reveal animations, a chapter rail on desktop and a scroll progress bar. Reduced-motion preferences are respected.
-- All copy, promises, button labels and photo captions live in `lib/forPriyanka.ts`; the polaroids use `public/photos/` and the visuals are in `app/for-priyanka/Decor.tsx`.
+- After she says yes (to the proposal and/or the future), she can write an optional note and tap "Send my answer on WhatsApp" — it opens WhatsApp with her answers and note pre-filled so she can send them to Vinay. Set `whatsappNumber` in `lib/forPriyanka.ts` (country code, digits only, e.g. `"919876543210"`) to address Vinay directly; leave it empty to open the contact picker.
+- All copy, promises, button labels, reply labels and photo captions live in `lib/forPriyanka.ts`; the polaroids use `public/photos/` and the visuals are in `app/for-priyanka/Decor.tsx`.
 - Share the deployed `/for-priyanka` link directly — there is no name gate on this page.
 
 ## Run locally
