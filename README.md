@@ -21,6 +21,20 @@ There is also a birthday page at `/birthday`, separate from the date card:
 - All names, messages, photos and coupons live in `lib/birthday.ts` so it's easy to personalise.
 - The page links back to the date card at `/`.
 
+## New Year pixel wish
+There is also a standalone New Year page at `/newyear`:
+- Each photo is cropped to a face-and-shoulders portrait and rendered as a dot-matrix board — every pixel is a square dot separated by thin dark gaps over a crisp pixelated canvas, with a natural vivid grade so her face stays clear and recognizable. On phones it sits in a framed 84×105 card; on laptops (≥900px) the portrait fills the entire screen edge-to-edge as a full-bleed dotted-cube wallpaper (`wide` landscape crops, grid sized to the viewport) with the wish text, countdown, switcher and controls overlaid.
+- It plays on its own like a little reel: bright random pixels settle into one photo, hold for a few seconds with twinkling edges and confetti, then shuffle into the next — looping through all five automatically. Tapping re-bursts the pixels and resets the timer; a photo switcher, rotating wishes and a live countdown to New Year are included.
+- Messages, year, photos, crops and wishes live in `lib/newyear.ts`; the pixel renderer is the `PixelPortraitEngine` class in `app/newyear/PixelPortrait.ts`.
+- Share the deployed `/newyear` link directly — there is no name gate on this page.
+
+## For Priyanka — a New Year wish
+There is a personal New Year storybook page at `/for-priyanka`:
+- A cinematic scroll from midnight to sunrise: a cover, the New Year wish, the Sunday movie-and-beach memory, a proposal, the cafe story, five little future promises, and a closing polaroid gallery.
+- Gentle interactions: confetti on "Open my wish" and on both "Yes" buttons, reveal animations, a chapter rail on desktop and a scroll progress bar. Reduced-motion preferences are respected.
+- All copy, promises, button labels and photo captions live in `lib/forPriyanka.ts`; the polaroids use `public/photos/` and the visuals are in `app/for-priyanka/Decor.tsx`.
+- Share the deployed `/for-priyanka` link directly — there is no name gate on this page.
+
 ## Run locally
 ```bash
 npm install
